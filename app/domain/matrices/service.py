@@ -13,7 +13,7 @@ class Service:
         self.metrics = metrics
         self.plotter = plotter
 
-    def reconstruct(self, matrix_id: str, signal: np.ndarray, apply_gain: bool, max_iter: int, tol: float):
+    def reconstruct(self, algorithm: str, matrix_id: str, signal: np.ndarray, apply_gain: bool, max_iter: int, tol: float):
 
         m = self.matrix_map.get(matrix_id)
 
@@ -34,7 +34,7 @@ class Service:
 
         def fn():
             try:
-                res = m.reconstruct(signal, max_iter, tol)
+                res = m.reconstruct(algorithm, signal, max_iter, tol)
                 res.id = result_id
                 res.issued_at = start
                 
@@ -45,7 +45,7 @@ class Service:
                 self.metrics.add_latency(res.time_elapsed)
 
                 logging.info(
-                    f"CGNR calculation completed for matrix {matrix_id} "
+                    f"{algorithm} calculation completed for matrix {matrix_id} "
                     f"in {res.iterations} iterations, "
                     f"{res.time_elapsed} ms"
                 )

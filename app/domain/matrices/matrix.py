@@ -1,6 +1,7 @@
 import numpy as np
 from dataclasses import dataclass
 from typing import Tuple
+from app.domain.reconstructor.cgne import CGNE
 from app.domain.reconstructor.cgnr import CGNR
 from app.domain.reconstructor.result import Result
 
@@ -23,13 +24,28 @@ class Matrix:
             source=filename
         )
 
-    def reconstruct(self, signal: np.ndarray, max_iter: int, tol: float):
-        res = CGNR(
-            self.data,
-            signal,
-            max_iter,
-            tol
-        )
+    def reconstruct(self, algorithm: str, signal: np.ndarray, max_iter: int, tol: float):
+        if algorithm == "CGNR":
+            res = CGNR(
+                self.data,
+                signal,
+                max_iter,
+                tol
+            )
+        elif algorithm == "CGNE":
+            res = CGNE(
+                self.data,
+                signal,
+                max_iter,
+                tol
+            )
+        else:
+            res = CGNR(
+                self.data,
+                signal,
+                max_iter,
+                tol
+            )
         
         return res
 

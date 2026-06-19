@@ -9,8 +9,8 @@ class Matrix_Handler:
         self._register_routes()
 
     def _register_routes(self):
-        @self.router.post("/{matrix_id}/cgnr")
-        async def cgnr(matrix_id: str, signal_csv: UploadFile = File(...)):
+        @self.router.post("/{matrix_id}/{algorithm}")
+        async def reconstruct(matrix_id: str, algorithm: str, signal_csv: UploadFile = File(...)):
             raw = await signal_csv.read()
 
             signal = self.service.decode_signal(raw)
@@ -18,9 +18,9 @@ class Matrix_Handler:
             if signal is None or len(signal) == 0:
                 raise HTTPException(status_code=400, detail="Invalid signal")
 
-            print(f"Received signal of length {len(signal)} for matrix {matrix_id}")
+            algorithm = algorithm.upper()
 
-            return self.service.reconstruct(matrix_id, signal, False, 10, 1e-4)
+            return self.service.reconstruct(algorithm, matrix_id, signal, False, 10, 1e-4)
 
         @self.router.get("/images/{result_id}")
         def image(result_id: str):

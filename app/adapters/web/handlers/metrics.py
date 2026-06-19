@@ -1,6 +1,7 @@
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from fastapi.responses import Response
+from dataclasses import asdict
 
 from app.domain.metrics.metrics import Metrics
 
@@ -11,6 +12,6 @@ class Metrics_Handler:
         self._register_routes()
 
     def _register_routes(self):
-        @self.router.get("/")
+        @self.router.get("")
         async def get():
-            return self.metrics.export()
+            return asdict(self.metrics.export())

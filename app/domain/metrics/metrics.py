@@ -96,21 +96,36 @@ class Metrics:
 
     def export(self) -> MetricsSnapshot:
         with self.lock:
-            lat = sorted(self.latencies) if self.latencies else []
+            queued = self.queued
+            done = self.done
+            dropped = self.dropped
+            cpu_percent = self.cpu_percent
+            total_processing_time = self.total_processing_time
+            latencies = list(self.latencies)
 
-            p95 = lat[int(len(lat) * 0.95)] if lat else 0.0
-            p99 = lat[int(len(lat) * 0.99)] if lat else 0.0
+        if latencies:
+            lat_sorted = sorted(latencies)
+            p95 = lat_sorted[int(len(lat_sorted) * 0.95)]
+            p99 = lat_sorted[int(len(lat_sorted) * 0.99)]
+        else:
+            p95 = 0.0
+            p99 = 0.0
 
-            return MetricsSnapshot(
-                queued=self.queued,
-                done=self.done,
-                dropped=self.dropped,
-                cpu_percent=self.cpu_percent,
-                total_processing_time_ms=self.total_processing_time,
-                avg_processing_time_ms=self.avg_processing_time(),
-                p95_ms=p95,
-                p99_ms=p99,
-                mem_alloc=self.get_memory_mb()[2],
-                mem_sys=self.get_memory_mb()[0],
-                mem_mb=self.get_memory_mb()[3],
-            )
+        mem_total, mem_available, mem_used, percent = self.get_memory()
+
+        avg = total_processing_time / done if done > 0 else 0.0
+
+        return MetricsSnapshot(
+            queued=queued,
+            done=done,
+            dropped=dropped,
+            cpu_percent=cpu_percent,
+            total_processing_time_ms=total_processing_time,
+            avg_processing_time_ms=avg,
+            p95_ms=p95,
+            p99_ms=p99,
+            mem_alloc=mem_used // (1024 * 1024),
+            mem_sys=mem_total // (1024 * 1024),
+            mem_mb=percent,
+            heap_in_use=mem_used // (1024 * 1024)
+        )
