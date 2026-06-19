@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+
+numpy
+scipy
+
+pandas
+
+pillow
+
+psutil
+
+python-multipart
